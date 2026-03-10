@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quick Calculator — Henosis</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <nav><a href="/">Henosis Pro</a> · <a href="/calculator.html">Transport Calc</a></nav>
+    <h1>Direct Emissions Calculator</h1>
+    <form id="calculator-form">
+      <label for="industry-emissions">Industrial Processes (kg CO₂):</label>
+      <input type="number" id="industry-emissions" min="0" placeholder="0">
+
+      <label for="transport-emissions">Transportation (kg CO₂):</label>
+      <input type="number" id="transport-emissions" min="0" placeholder="0">
+
+      <label for="fuel-emissions">Fuel Consumption (kg CO₂):</label>
+      <input type="number" id="fuel-emissions" min="0" placeholder="0">
+
+      <label for="raw-material-emissions">Raw Material Usage (kg CO₂):</label>
+      <input type="number" id="raw-material-emissions" min="0" placeholder="0">
+
+      <button type="submit">Calculate</button>
+    </form>
+
+    <div id="results" class="hidden">
+      <h2>Results</h2>
+      <p id="result-total-emissions" class="result-item"></p>
+      <p id="result-trees-needed" class="result-item"></p>
+    </div>
+  </div>
+  <script>
+    const TREE_RATE = 22.0;
+    function calculateEmissions() {
+      const industry = parseFloat(document.getElementById('industry-emissions').value) || 0;
+      const transport = parseFloat(document.getElementById('transport-emissions').value) || 0;
+      const fuel = parseFloat(document.getElementById('fuel-emissions').value) || 0;
+      const raw = parseFloat(document.getElementById('raw-material-emissions').value) || 0;
+      const total = industry + transport + fuel + raw;
+      const trees = Math.ceil(total / TREE_RATE);
+      document.getElementById('result-total-emissions').textContent = 'Total: ' + total.toFixed(2) + ' kg CO₂';
+      document.getElementById('result-trees-needed').textContent = 'Plant ~' + trees + ' trees to offset.';
+      document.getElementById('results').classList.remove('hidden');
+    }
+    document.getElementById('calculator-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      calculateEmissions();
+    });
+  </script>
+</body>
+</html>

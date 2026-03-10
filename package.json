@@ -1,0 +1,17 @@
+{
+  "name": "henosis-pro",
+  "version": "1.0.0",
+  "description": "Carbon footprint intelligence platform for individuals and industries",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "keywords": ["carbon", "footprint", "sustainability", "emissions"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}

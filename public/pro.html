@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Henosis Pro — Carbon Footprint Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d1214;
+      --bg-card: #151c20;
+      --bg-elevated: #1a2328;
+      --accent: #22c55e;
+      --accent-dim: #16a34a;
+      --accent-muted: rgba(34, 197, 94, 0.15);
+      --text: #e8edf0;
+      --text-muted: #8b9aa6;
+      --border: #2a3540;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', system-ui, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .tagline {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      background: var(--bg-card);
+      padding: 0.35rem;
+      border-radius: 12px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tab {
+      padding: 0.7rem 1.5rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-muted);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-row .field { flex: 1; margin-bottom: 0; }
+
+    .btn {
+      padding: 0.85rem 1.75rem;
+      background: var(--accent);
+      color: var(--bg-dark);
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--accent-dim);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .results-card {
+      grid-column: 1 / -1;
+      padding: 2rem;
+    }
+
+    .results-card.hidden {
+      display: none;
+    }
+
+    .total-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--accent-muted);
+      border-radius: 12px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    .total-badge span {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .trees {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .chart-container {
+      height: 200px;
+      margin: 1.5rem 0;
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+    }
+
+    .chart-bar {
+      flex: 1;
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-dim) 100%);
+      border-radius: 6px 6px 0 0;
+      min-height: 4px;
+      transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .chart-labels {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .chart-legend .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .insights {
+      margin-top: 2rem;
+    }
+
+    .insight {
+      padding: 1rem 1.25rem;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      border-left: 3px solid var(--accent);
+    }
+
+    .insight.warning { border-color: var(--warning); }
+    .insight.positive { border-color: var(--accent); }
+
+    .rec {
+      padding: 1rem;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .rec-title {
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .rec-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .api-status {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .api-status.online {
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+
+    .api-status.offline {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+    }
+
+    .add-row {
+      padding: 0.5rem;
+      color: var(--accent);
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .add-row:hover { text-decoration: underline; }
+
+    .remove-row {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.25rem;
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    .remove-row:hover { color: var(--danger); }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .industry-sector {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .sector-chip {
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+
+    .sector-chip:hover, .sector-chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-muted);
+      color: var(--accent);
+    }
+
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="logo">Henosis Pro</div>
+      <p class="tagline">Carbon footprint intelligence for individuals & industries</p>
+      <nav style="margin-top:1rem;font-size:0.9rem;">
+        <a href="/calculator.html" style="color:var(--accent);text-decoration:none;margin:0 0.5rem;">Transport Calc</a>
+        <a href="/quick.html" style="color:var(--accent);text-decoration:none;margin:0 0.5rem;">Quick Calc</a>
+      </nav>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-panel="individual">Individual</button>
+      <button class="tab" data-panel="industry">Industry</button>
+    </div>
+
+    <div id="panel-individual" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h3>Transport</h3>
+          <div id="transport-entries">
+            <div class="transport-entry field-row">
+              <div class="field" style="flex: 1;">
+                <label>Distance (miles)</label>
+                <input type="number" min="0" step="0.1" placeholder="e.g. 50" data-transport-distance>
+              </div>
+              <div class="field" style="flex: 1;">
+                <label>Mode</label>
+                <select data-transport-mode>
+                  <option value="car">Car</option>
+                  <option value="bus">Bus</option>
+                  <option value="train">Train</option>
+                  <option value="plane">Plane (short)</option>
+                  <option value="ev">Electric Vehicle</option>
+                  <option value="bicycle">Bicycle</option>
+                </select>
+              </div>
+              <button class="remove-row" title="Remove">&times;</button>
+            </div>
+          </div>
+          <span class="add-row" id="add-transport">+ Add trip</span>
+        </div>
+
+        <div class="card">
+          <h3>Fuel & Energy</h3>
+          <div class="field">
+            <label>Gasoline / Diesel (liters)</label>
+            <input type="number" min="0" step="0.1" id="fuel-liters" placeholder="0">
+          </div>
+          <div class="field">
+            <label>Electricity (kWh)</label>
+            <input type="number" min="0" step="1" id="energy-kwh" placeholder="0">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Lifestyle</h3>
+          <div class="field-row">
+            <div class="field">
+              <label>Meat (kg/month)</label>
+              <input type="number" min="0" step="0.1" id="meat-kg" placeholder="0">
+            </div>
+            <div class="field">
+              <label>Short flights (per year)</label>
+              <input type="number" min="0" id="flights-short" placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Raw Materials</h3>
+          <div class="field">
+            <label>Raw material used (kg)</label>
+            <input type="number" min="0" step="0.1" id="raw-material-kg" placeholder="0">
+          </div>
+        </div>
+
+        <div class="card results-card hidden" id="individual-results">
+          <div class="total-badge">Total: <span id="ind-total">0</span> kg CO₂e</div>
+          <p class="trees">🌳 Plant approximately <strong id="ind-trees">0</strong> trees to offset</p>
+          <div class="chart-container" id="ind-chart"></div>
+          <div class="chart-labels" id="ind-labels"></div>
+          <div class="insights" id="ind-insights"></div>
+          <div class="section-title">Recommendations</div>
+          <div id="ind-recs"></div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn" id="calc-individual">Calculate footprint</button>
+      </div>
+    </div>
+
+    <div id="panel-industry" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h3>Sector</h3>
+          <div class="industry-sector" id="sector-chips"></div>
+        </div>
+        <div class="card">
+          <h3>Emissions (kg CO₂e)</h3>
+          <div class="field-row">
+            <div class="field">
+              <label>Direct / Industrial</label>
+              <input type="number" min="0" id="ind-direct" placeholder="0">
+            </div>
+            <div class="field">
+              <label>Transportation</label>
+              <input type="number" min="0" id="ind-transport" placeholder="0">
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>Fuel</label>
+              <input type="number" min="0" id="ind-fuel" placeholder="0">
+            </div>
+            <div class="field">
+              <label>Raw materials</label>
+              <input type="number" min="0" id="ind-raw" placeholder="0">
+            </div>
+          </div>
+          <div class="field">
+            <label>Energy consumption (kWh)</label>
+            <input type="number" min="0" id="ind-energy" placeholder="0">
+          </div>
+        </div>
+        <div class="card">
+          <h3>Scale (optional)</h3>
+          <div class="field-row">
+            <div class="field">
+              <label>Employees</label>
+              <input type="number" min="0" id="ind-employees" placeholder="1">
+            </div>
+            <div class="field">
+              <label>Revenue ($1000)</label>
+              <input type="number" min="0" id="ind-revenue" placeholder="0">
+            </div>
+          </div>
+        </div>
+        <div class="card results-card hidden" id="industry-results">
+          <div class="total-badge">Total: <span id="ind2-total">0</span> kg CO₂e</div>
+          <p class="trees">🌳 Plant approximately <strong id="ind2-trees">0</strong> trees to offset</p>
+          <div class="chart-container" id="ind2-chart"></div>
+          <div class="chart-labels" id="ind2-labels"></div>
+          <div class="section-title">Recommendations</div>
+          <div id="ind2-recs"></div>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 1.5rem;">
+        <button class="btn" id="calc-industry">Calculate footprint</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="api-status offline" id="api-status">Checking API…</div>
+
+  <script>
+    const API_BASE = '';
+
+    let apiOnline = false;
+
+    async function checkApi() {
+      try {
+        const r = await fetch(`${API_BASE}/api/health`);
+        apiOnline = r.ok;
+      } catch {
+        apiOnline = false;
+      }
+      document.getElementById('api-status').textContent = apiOnline ? 'API online' : 'API offline (using local calc)';
+      document.getElementById('api-status').className = 'api-status ' + (apiOnline ? 'online' : 'offline');
+    }
+
+    checkApi();
+    setInterval(checkApi, 30000);
+
+    // Tabs
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('panel-' + t.dataset.panel).classList.add('active');
+      });
+    });
+
+    // Transport entries
+    const transportContainer = document.getElementById('transport-entries');
+    const transportEntryTmpl = () => {
+      const div = document.createElement('div');
+      div.className = 'transport-entry field-row';
+      div.innerHTML = `
+        <div class="field" style="flex:1"><label>Distance (miles)</label><input type="number" min="0" step="0.1" placeholder="50" data-transport-distance></div>
+        <div class="field" style="flex:1"><label>Mode</label><select data-transport-mode>
+          <option value="car">Car</option><option value="bus">Bus</option><option value="train">Train</option>
+          <option value="plane">Plane</option><option value="ev">EV</option><option value="bicycle">Bicycle</option>
+        </select></div>
+        <button class="remove-row" title="Remove">&times;</button>
+      `;
+      div.querySelector('.remove-row').onclick = () => div.remove();
+      return div;
+    };
+    document.getElementById('add-transport').onclick = () => transportContainer.appendChild(transportEntryTmpl());
+
+    // Individual calc
+    const TRANSPORT_FACTORS = { car: 2.31, bus: 0.89, train: 0.41, plane: 0.53, ev: 0.05, bicycle: 0 };
+    const FUEL_FACTOR = 2.31;
+    const ENERGY_FACTOR = 0.475;
+    const MEAT_FACTOR = 27;
+    const FLIGHT_SHORT = 250;
+    const RAW_FACTOR = 3.0;
+    const TREE_RATE = 22;
+
+    function calcIndividualLocal() {
+      let transport = 0;
+      document.querySelectorAll('.transport-entry').forEach(row => {
+        const d = parseFloat(row.querySelector('[data-transport-distance]').value) || 0;
+        const m = row.querySelector('[data-transport-mode]').value;
+        transport += d * (TRANSPORT_FACTORS[m] ?? 2.31);
+      });
+      const fuel = (parseFloat(document.getElementById('fuel-liters').value) || 0) * FUEL_FACTOR;
+      const energy = (parseFloat(document.getElementById('energy-kwh').value) || 0) * ENERGY_FACTOR;
+      const meat = (parseFloat(document.getElementById('meat-kg').value) || 0) * MEAT_FACTOR;
+      const flights = (parseInt(document.getElementById('flights-short').value) || 0) * FLIGHT_SHORT;
+      const raw = (parseFloat(document.getElementById('raw-material-kg').value) || 0) * RAW_FACTOR;
+      const total = transport + fuel + energy + meat + flights + raw;
+      const breakdown = { transport, fuel, energy, lifestyle: meat + flights, rawMaterials: raw };
+      return { total, treesNeeded: Math.ceil(total / TREE_RATE), breakdown };
+    }
+
+    function renderIndividualResults(r) {
+      const card = document.getElementById('individual-results');
+      card.classList.remove('hidden');
+      document.getElementById('ind-total').textContent = r.total.toFixed(1);
+      document.getElementById('ind-trees').textContent = r.treesNeeded;
+
+      const entries = Object.entries(r.breakdown).filter(([, v]) => v > 0);
+      const max = Math.max(...entries.map(([, v]) => v), 1);
+      const chart = document.getElementById('ind-chart');
+      chart.innerHTML = '';
+      const labels = document.getElementById('ind-labels');
+      labels.innerHTML = '';
+      entries.forEach(([k, v]) => {
+        const bar = document.createElement('div');
+        bar.className = 'chart-bar';
+        bar.style.height = (v / max) * 100 + '%';
+        chart.appendChild(bar);
+        const leg = document.createElement('span');
+        leg.className = 'chart-legend';
+        leg.innerHTML = `<span class="dot"></span> ${k}: ${v.toFixed(0)} kg`;
+        labels.appendChild(leg);
+      });
+
+      document.getElementById('ind-insights').innerHTML = '';
+      const top = entries.sort((a, b) => b[1] - a[1])[0];
+      if (top) {
+        const pct = ((top[1] / r.total) * 100).toFixed(0);
+        const ins = document.createElement('div');
+        ins.className = 'insight';
+        ins.textContent = `${top[0]} accounts for ${pct}% — focus reduction here.`;
+        document.getElementById('ind-insights').appendChild(ins);
+      }
+
+      const recs = [
+        { title: 'Switch to public transit or carpool', description: 'Cuts transport emissions by 50-60%.' },
+        { title: 'Reduce meat consumption', description: 'Plant-based meals 2-3x/week cut food emissions.' },
+        { title: 'Choose green electricity', description: 'Renewable plans reduce energy footprint.' },
+      ];
+      document.getElementById('ind-recs').innerHTML = recs.map(x =>
+        `<div class="rec"><div class="rec-title">${x.title}</div><div class="rec-desc">${x.description}</div></div>`
+      ).join('');
+    }
+
+    document.getElementById('calc-individual').addEventListener('click', async () => {
+      document.getElementById('calc-individual').classList.add('loading');
+      try {
+        const transport = [];
+        document.querySelectorAll('.transport-entry').forEach(row => {
+          const d = parseFloat(row.querySelector('[data-transport-distance]').value) || 0;
+          const m = row.querySelector('[data-transport-mode]').value;
+          if (d > 0) transport.push({ distanceMiles: d, mode: m });
+        });
+        const payload = {
+          transport,
+          fuel: [{ liters: parseFloat(document.getElementById('fuel-liters').value) || 0, type: 'gasoline' }],
+          rawMaterials: [{ kg: parseFloat(document.getElementById('raw-material-kg').value) || 0, material: 'general' }],
+          energy: { kWh: parseFloat(document.getElementById('energy-kwh').value) || 0, renewable: false },
+          lifestyle: {
+            meatKg: parseFloat(document.getElementById('meat-kg').value) || 0,
+            flightsShort: parseInt(document.getElementById('flights-short').value) || 0,
+          },
+        };
+
+        if (apiOnline) {
+          const res = await fetch(`${API_BASE}/api/calculate/individual`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (data.success) {
+            const r = data.result;
+            renderIndividualResults({
+              total: r.total,
+              treesNeeded: r.treesNeeded,
+              breakdown: r.breakdown,
+            });
+            if (data.insights?.length) {
+              document.getElementById('ind-insights').innerHTML = data.insights.map(i =>
+                `<div class="insight ${i.type || ''}">${i.message}</div>`
+              ).join('');
+            }
+            if (data.recommendations?.length) {
+              document.getElementById('ind-recs').innerHTML = data.recommendations.map(x =>
+                `<div class="rec"><div class="rec-title">${x.title}</div><div class="rec-desc">${x.description}</div></div>`
+              ).join('');
+            }
+            return;
+          }
+        }
+        const local = calcIndividualLocal();
+        renderIndividualResults(local);
+      } finally {
+        document.getElementById('calc-individual').classList.remove('loading');
+      }
+    });
+
+    // Industry sector chips
+    const SECTORS = [
+      { id: 'manufacturing', label: 'Manufacturing' },
+      { id: 'energy', label: 'Energy' },
+      { id: 'transport', label: 'Transport' },
+      { id: 'construction', label: 'Construction' },
+      { id: 'technology', label: 'Technology' },
+      { id: 'retail', label: 'Retail' },
+      { id: 'healthcare', label: 'Healthcare' },
+    ];
+    const sectorChips = document.getElementById('sector-chips');
+    let selectedSector = 'manufacturing';
+    SECTORS.forEach(s => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'sector-chip' + (s.id === selectedSector ? ' selected' : '');
+      chip.textContent = s.label;
+      chip.onclick = () => {
+        selectedSector = s.id;
+        sectorChips.querySelectorAll('.sector-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+      };
+      sectorChips.appendChild(chip);
+    });
+
+    document.getElementById('calc-industry').addEventListener('click', async () => {
+      document.getElementById('calc-industry').classList.add('loading');
+      try {
+        const direct = parseFloat(document.getElementById('ind-direct').value) || 0;
+        const transport = parseFloat(document.getElementById('ind-transport').value) || 0;
+        const fuel = parseFloat(document.getElementById('ind-fuel').value) || 0;
+        const raw = parseFloat(document.getElementById('ind-raw').value) || 0;
+        const energy = parseFloat(document.getElementById('ind-energy').value) || 0;
+        const employees = parseInt(document.getElementById('ind-employees').value) || 1;
+        const revenue = parseFloat(document.getElementById('ind-revenue').value) || 1;
+        const energyEmissions = energy * 0.475;
+        const total = direct + transport + fuel + raw + energyEmissions;
+
+        const payload = {
+          sector: selectedSector,
+          directEmissions: direct,
+          transportEmissions: transport,
+          fuelEmissions: fuel,
+          rawMaterialEmissions: raw,
+          energyConsumption: energy,
+          employees,
+          revenueUsd: revenue * 1000,
+        };
+
+        if (apiOnline) {
+          const res = await fetch(`${API_BASE}/api/calculate/industry`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (data.success) {
+            const r = data.result;
+            document.getElementById('industry-results').classList.remove('hidden');
+            document.getElementById('ind2-total').textContent = r.total.toFixed(1);
+            document.getElementById('ind2-trees').textContent = r.treesNeeded;
+            const entries = Object.entries(r.breakdown).filter(([, v]) => v > 0);
+            const max = Math.max(...entries.map(([, v]) => v), 1);
+            document.getElementById('ind2-chart').innerHTML = entries.map(([k, v]) =>
+              `<div class="chart-bar" style="height:${(v / max) * 100}%" title="${k}: ${v.toFixed(0)} kg"></div>`
+            ).join('');
+            document.getElementById('ind2-labels').innerHTML = entries.map(([k, v]) =>
+              `<span class="chart-legend"><span class="dot"></span> ${k}: ${v.toFixed(0)} kg</span>`
+            ).join('');
+            document.getElementById('ind2-recs').innerHTML = (data.recommendations || []).map(x =>
+              `<div class="rec"><div class="rec-title">${x.title}</div><div class="rec-desc">${x.description}</div></div>`
+            ).join('');
+            document.getElementById('calc-industry').classList.remove('loading');
+            return;
+          }
+        }
+
+        document.getElementById('industry-results').classList.remove('hidden');
+        document.getElementById('ind2-total').textContent = total.toFixed(1);
+        document.getElementById('ind2-trees').textContent = Math.ceil(total / TREE_RATE);
+        const bd = { direct, transport, fuel, rawMaterials: raw, energy: energyEmissions };
+        const entries = Object.entries(bd).filter(([, v]) => v > 0);
+        const max = Math.max(...entries.map(([, v]) => v), 1);
+        document.getElementById('ind2-chart').innerHTML = entries.map(([k, v]) =>
+          `<div class="chart-bar" style="height:${(v / max) * 100}%" title="${k}: ${v.toFixed(0)} kg"></div>`
+        ).join('');
+        document.getElementById('ind2-labels').innerHTML = entries.map(([k, v]) =>
+          `<span class="chart-legend"><span class="dot"></span> ${k}: ${v.toFixed(0)} kg</span>`
+        ).join('');
+        document.getElementById('ind2-recs').innerHTML = [
+          { title: 'Conduct Scope 3 emissions audit', description: 'Map supply chain to find reduction opportunities.' },
+          { title: 'Set science-based targets', description: 'Align with 1.5°C pathways for credibility.' },
+          { title: 'Procure renewable electricity', description: 'PPAs and RECs decarbonize operations.' },
+        ].map(x => `<div class="rec"><div class="rec-title">${x.title}</div><div class="rec-desc">${x.description}</div></div>`).join('');
+      } finally {
+        document.getElementById('calc-industry').classList.remove('loading');
+      }
+    });
+  </script>
+</body>
+</html>
