@@ -1,6 +1,6 @@
 # Henosis Pro
 
-**Carbon footprint intelligence platform** — analyzes emissions for individuals and industries, with data-driven insights and recommendations to reduce environmental impact.
+**Carbon footprint estimation prototype** — estimates emissions for individuals and industries using configured factors, with illustrative insights and recommendations. Estimates depend on input and emission-factor assumptions and are not audited carbon accounting results. Static GitHub Pages cannot run the Express API; use the local server for the full backend.
 
 1st Hackathon Participation — 2024 Hack4SDG | B.Tech 1st year
 
