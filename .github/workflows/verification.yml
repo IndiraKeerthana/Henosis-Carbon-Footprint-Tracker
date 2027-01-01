@@ -1,0 +1,23 @@
+name: Carbon calculator checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Validate calculator and server modules
+        run: |
+          node --check server/index.js
+          node --check server/services/calculator.js
+          node --check server/services/insights.js
+          node -e "require('./server/services/calculator'); require('./server/services/insights')"
